@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# SFDX
+.sfdx/
+.sf/
+*.sfdx
+
+# Node
+node_modules/
+npm-debug.log
+
+# Scratch
+*.scratch
+
+# External library folder (not our code)
+SFDX-Data-Move-Utility-master/
+
+# Claude local settings
+.claude/settings.local.json

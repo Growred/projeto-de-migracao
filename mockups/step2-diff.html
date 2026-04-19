@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Etapa 2 — Revisar Diferenças</title>
+<!-- SLDS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/design-system/2.21.4/styles/salesforce-lightning-design-system.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Salesforce Sans',Arial,sans-serif;background:#f3f2f2;color:#3e3e3c;font-size:13px}
+
+.sf-bar{background:#1b5297;height:48px;display:flex;align-items:center;padding:0 16px;gap:12px}
+.sf-logo{color:#fff;font-size:22px;font-weight:900;letter-spacing:-1px;margin-right:8px}
+.sf-search{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:5px 12px;color:#fff;font-size:13px;width:280px}
+.sf-search::placeholder{color:rgba(255,255,255,.6)}
+.sf-username{color:rgba(255,255,255,.8);font-size:12px;margin-left:auto}
+.sf-avatar{width:28px;height:28px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1b5297;cursor:pointer;flex-shrink:0}
+
+.app-nav{background:#fff;border-bottom:2px solid #dddbda;padding:0 20px;display:flex}
+.app-tab{padding:10px 16px;color:#706e6b;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.app-tab.active{color:#0176d3;border-bottom-color:#0176d3;font-weight:700}
+
+.page-wrap{padding:16px 24px;max-width:1100px;margin:0 auto}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:11px;color:#706e6b;margin-bottom:10px}
+.breadcrumb a{color:#0176d3;cursor:pointer}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.page-title{font-size:20px;font-weight:700}
+.page-subtitle{font-size:12px;color:#706e6b;margin-top:4px}
+
+/* Steps */
+.steps-card{background:#fff;border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.06);padding:16px 20px;margin-bottom:16px}
+.steps{display:flex;align-items:center}
+.step-item{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.step-connector{flex:1;height:2px;margin:0 12px;min-width:40px}
+.step-connector.done{background:#0176d3}
+.step-connector.pending{background:#dddbda}
+.step-circle{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.step-circle.done{background:#0176d3;color:#fff}
+.step-circle.active{background:#0176d3;color:#fff;box-shadow:0 0 0 4px rgba(1,118,211,.2)}
+.step-circle.pending{background:#f3f2f2;color:#aeacab;border:2px solid #dddbda}
+.step-num{font-size:10px;color:#706e6b;font-weight:600}
+.step-label{font-size:12px;font-weight:600;color:#706e6b}
+.step-label.done{color:#0176d3}
+.step-label.active{color:#0176d3}
+
+/* Card */
+.card{background:#fff;border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.06)}
+
+/* Summary bar */
+.summary-bar{display:flex;align-items:center;gap:20px;padding:10px 16px;background:#fafafa;border-bottom:1px solid #f3f2f2;font-size:12px}
+
+/* Product Tabs */
+.prod-tabs{display:flex;border-bottom:2px solid #dddbda;padding:0 16px;background:#fff;overflow-x:auto}
+.prod-tab{display:flex;align-items:center;gap:8px;padding:10px 16px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;font-size:12px;color:#706e6b;flex-shrink:0;transition:all .1s}
+.prod-tab:hover{color:#3e3e3c}
+.prod-tab.active{color:#0176d3;border-bottom-color:#0176d3;font-weight:700}
+.tab-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.tab-dot.changed{background:#f59e0b}
+.tab-dot.new{background:#2e844a}
+.tab-dot.equal{background:#aeacab}
+
+/* Diff content */
+.diff-content{padding:20px}
+
+/* Section label */
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#706e6b;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:#dddbda}
+
+/* Diff table */
+.diff-table{width:100%;border-collapse:collapse;margin-bottom:20px}
+.diff-table thead tr{background:#f3f2f2;border-bottom:2px solid #dddbda}
+.diff-table th{padding:9px 12px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#706e6b}
+.diff-table td{padding:10px 12px;border-bottom:1px solid #f3f2f2;vertical-align:top;font-size:12px}
+.diff-table tbody tr:last-child td{border-bottom:none}
+
+/* Row states — sem coluna de ícone */
+.row-changed td{background:#fffbeb}
+.row-changed td:nth-child(2){color:#2e844a;font-weight:600}
+.row-changed td:nth-child(3){color:#92400e}
+.row-new td{background:#f0fdf4}
+.row-new td:nth-child(2){color:#2e844a;font-weight:600}
+.row-new td:nth-child(3){color:#aeacab;font-style:italic}
+
+.field-name{font-weight:600;color:#3e3e3c;white-space:nowrap}
+.no-value{color:#aeacab;font-style:italic}
+.hidden-count{font-size:11px;color:#aeacab;padding:6px 12px;border-top:1px solid #f3f2f2;background:#fafafa}
+
+/* New product banner */
+.new-product-banner{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:4px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:#166534}
+
+/* Accordion / Related */
+.related-block{border:1px solid #dddbda;border-radius:4px;margin-bottom:12px;overflow:hidden}
+.related-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#fafafa;cursor:pointer;font-size:12px;font-weight:700;user-select:none}
+.related-header:hover{background:#f3f2f2}
+.chevron{transition:transform .2s;display:inline-block;font-style:normal}
+.chevron.open{transform:rotate(90deg)}
+
+/* Loading */
+.loading-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0;gap:16px;color:#706e6b}
+.spinner{width:36px;height:36px;border:3px solid #f3f2f2;border-top-color:#0176d3;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Footer */
+.wizard-footer{position:sticky;bottom:0;background:#fff;border-top:2px solid #dddbda;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 -4px 12px rgba(0,0,0,.08);z-index:40;max-width:1100px;margin:0 auto}
+.footer-left{font-size:13px;color:#706e6b;display:flex;gap:16px;align-items:center}
+
+/* Buttons */
+.btn{padding:7px 16px;border-radius:4px;border:none;cursor:pointer;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:#0176d3;color:#fff}
+.btn-primary:hover{background:#014486}
+.btn-neutral{background:#fff;color:#0176d3;border:1px solid #0176d3}
+.btn-neutral:hover{background:#f3f8fe}
+</style>
+</head>
+<body>
+
+<div class="sf-bar">
+  <div class="sf-logo">☁</div>
+  <input class="sf-search" placeholder="Pesquisar no Salesforce..."/>
+  <span class="sf-username">Mariana Ferreira</span>
+  <div class="sf-avatar">MF</div>
+</div>
+<div class="app-nav">
+  <div class="app-tab">Início</div>
+  <div class="app-tab">Produtos</div>
+  <div class="app-tab active">Migração de Parametrização</div>
+</div>
+
+<!-- LOADING -->
+<div id="loadingState" class="page-wrap">
+  <div class="breadcrumb"><a>Migração de Parametrização</a><span>/</span><span>Nova Migração</span></div>
+  <div class="page-header">
+    <div>
+      <div class="page-title">Nova Migração de Parametrização</div>
+      <div class="page-subtitle">Buscando dados de Produção para comparação...</div>
+    </div>
+  </div>
+  <div class="steps-card">
+    <div class="steps">
+      <div class="step-item"><div class="step-circle done"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M19.1 42.5L3.5 26.9c-.7-.7-.7-1.8 0-2.5l2.4-2.4c.7-.7 1.8-.7 2.5 0L20.3 35.4 43.6 12.1c.7-.7 1.8-.7 2.5 0l2.4 2.4c.7.7.7 1.8 0 2.5L21.6 42.5c-.8.7-1.9.7-2.5 0z"/></svg></div><div><div class="step-num">ETAPA 1 DE 4</div><div class="step-label done">Selecionar Produtos</div></div></div>
+      <div class="step-connector done"></div>
+      <div class="step-item"><div class="step-circle active">2</div><div><div class="step-num">ETAPA 2 DE 4</div><div class="step-label active">Revisar Diferenças</div></div></div>
+      <div class="step-connector pending"></div>
+      <div class="step-item"><div class="step-circle pending">3</div><div><div class="step-num">ETAPA 3 DE 4</div><div class="step-label">Confirmar Migração</div></div></div>
+      <div class="step-connector pending"></div>
+      <div class="step-item"><div class="step-circle pending">4</div><div><div class="step-num">ETAPA 4 DE 4</div><div class="step-label">Resultado</div></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <div style="font-weight:600;font-size:14px">Comparando com Produção...</div>
+      <div style="font-size:12px">Buscando dados dos 3 produtos selecionados</div>
+    </div>
+  </div>
+</div>
+
+<!-- DIFF STATE -->
+<div id="diffState" style="display:none">
+<div class="page-wrap">
+  <div class="breadcrumb"><a>Migração de Parametrização</a><span>/</span><span>Nova Migração</span></div>
+  <div class="page-header">
+    <div>
+      <div class="page-title">Nova Migração de Parametrização</div>
+      <div class="page-subtitle">Revise as diferenças antes de migrar</div>
+    </div>
+  </div>
+
+  <div class="steps-card">
+    <div class="steps">
+      <div class="step-item"><div class="step-circle done"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M19.1 42.5L3.5 26.9c-.7-.7-.7-1.8 0-2.5l2.4-2.4c.7-.7 1.8-.7 2.5 0L20.3 35.4 43.6 12.1c.7-.7 1.8-.7 2.5 0l2.4 2.4c.7.7.7 1.8 0 2.5L21.6 42.5c-.8.7-1.9.7-2.5 0z"/></svg></div><div><div class="step-num">ETAPA 1 DE 4</div><div class="step-label done">Selecionar Produtos</div></div></div>
+      <div class="step-connector done"></div>
+      <div class="step-item"><div class="step-circle active">2</div><div><div class="step-num">ETAPA 2 DE 4</div><div class="step-label active">Revisar Diferenças</div></div></div>
+      <div class="step-connector pending"></div>
+      <div class="step-item"><div class="step-circle pending">3</div><div><div class="step-num">ETAPA 3 DE 4</div><div class="step-label">Confirmar Migração</div></div></div>
+      <div class="step-connector pending"></div>
+      <div class="step-item"><div class="step-circle pending">4</div><div><div class="step-num">ETAPA 4 DE 4</div><div class="step-label">Resultado</div></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:80px">
+
+    <!-- Summary -->
+    <div class="summary-bar">
+      <span style="font-weight:700;color:#3e3e3c">3 produtos analisados</span>
+      <span class="slds-badge" style="background:#fef3c7;color:#92400e;border-color:#f59e0b">2 com diferenças</span>
+      <span class="slds-badge" style="background:#e3f6e8;color:#2e844a;border-color:#2e844a">1 novo em PROD</span>
+      <span class="slds-badge">0 idênticos</span>
+    </div>
+
+    <!-- Product Tabs -->
+    <div class="prod-tabs">
+      <div class="prod-tab active" onclick="showProduct(0,this)">
+        <span class="tab-dot changed"></span>
+        Seguro Residencial Plus
+        <span class="slds-badge" style="background:#fef3c7;color:#92400e;font-size:10px">2 dif.</span>
+      </div>
+      <div class="prod-tab" onclick="showProduct(1,this)">
+        <span class="tab-dot changed"></span>
+        Seguro Auto Essencial
+        <span class="slds-badge" style="background:#fef3c7;color:#92400e;font-size:10px">4 dif.</span>
+      </div>
+      <div class="prod-tab" onclick="showProduct(2,this)">
+        <span class="tab-dot new"></span>
+        Seguro Vida Família
+        <span class="slds-badge" style="background:#e3f6e8;color:#2e844a;font-size:10px">Novo</span>
+      </div>
+    </div>
+
+    <!-- Panel 0 -->
+    <div id="panel-0" class="diff-content">
+      <div class="section-label">Campos do Produto — PROD-2024-001</div>
+      <table class="diff-table">
+        <thead>
+          <tr>
+            <th style="width:200px">Campo</th>
+            <th>Homologação (novo)</th>
+            <th>Produção (atual)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-changed">
+            <td class="field-name">Descrição</td>
+            <td>Cobertura residencial ampliada com assistência 24h</td>
+            <td>Cobertura básica residencial</td>
+          </tr>
+          <tr class="row-changed">
+            <td class="field-name">Margem de Lucro</td>
+            <td>14,0%</td>
+            <td>12,5%</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="section-label" style="margin-top:16px">Objetos Relacionados</div>
+      <div class="related-block">
+        <div class="related-header" onclick="toggleRelated(this)">
+          <span>PricebookEntry — Lista de Preços Padrão</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="slds-badge" style="background:#fef3c7;color:#92400e">1 diferença</span>
+            <i class="chevron open">›</i>
+          </div>
+        </div>
+        <div class="related-body">
+          <table class="diff-table">
+            <thead><tr><th style="width:200px">Campo</th><th>Homologação (novo)</th><th>Produção (atual)</th></tr></thead>
+            <tbody>
+              <tr class="row-changed">
+                <td class="field-name">Preço Unitário</td>
+                <td>R$ 94,90</td>
+                <td>R$ 89,90</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 1 -->
+    <div id="panel-1" class="diff-content" style="display:none">
+      <div class="section-label">Campos do Produto — PROD-2024-002</div>
+      <table class="diff-table">
+        <thead>
+          <tr>
+            <th style="width:200px">Campo</th>
+            <th>Homologação (novo)</th>
+            <th>Produção (atual)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-changed">
+            <td class="field-name">Família</td>
+            <td>Auto e Mobilidade</td>
+            <td>Automóveis</td>
+          </tr>
+          <tr class="row-changed">
+            <td class="field-name">Descrição</td>
+            <td>Proteção essencial para veículos com cobertura contra roubo</td>
+            <td>Proteção básica para veículos</td>
+          </tr>
+          <tr class="row-changed">
+            <td class="field-name">Margem de Lucro</td>
+            <td>20,0%</td>
+            <td>18,0%</td>
+          </tr>
+          <tr class="row-changed">
+            <td class="field-name">Segmento</td>
+            <td>Pessoa Física e Jurídica</td>
+            <td>Pessoa Física</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="section-label" style="margin-top:16px">Objetos Relacionados</div>
+      <div class="related-block">
+        <div class="related-header" onclick="toggleRelated(this)">
+          <span>PricebookEntry — Lista de Preços Padrão</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="slds-badge">Sem diferenças</span>
+            <i class="chevron">›</i>
+          </div>
+        </div>
+        <div class="related-body" style="display:none">
+          <table class="diff-table">
+            <tbody>
+              <tr><td class="field-name" style="padding:10px 12px">Preço Unitário</td><td style="padding:10px 12px;color:#706e6b">R$ 149,90</td><td style="padding:10px 12px;color:#706e6b">R$ 149,90</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2 -->
+    <div id="panel-2" class="diff-content" style="display:none">
+      <div class="new-product-banner">
+        <strong>Produto novo — não existe em Produção.</strong><br/>
+        <span style="font-size:12px">Todos os campos abaixo serão criados em PROD ao confirmar a migração.</span>
+      </div>
+      <div class="section-label">Campos do Produto — PROD-2024-003</div>
+      <table class="diff-table">
+        <thead>
+          <tr>
+            <th style="width:200px">Campo</th>
+            <th>Homologação (novo)</th>
+            <th>Produção (atual)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-new"><td class="field-name">Nome</td><td>Seguro Vida Família</td><td class="no-value">Não existe</td></tr>
+          <tr class="row-new"><td class="field-name">Família</td><td>Vida</td><td class="no-value">Não existe</td></tr>
+          <tr class="row-new"><td class="field-name">Descrição</td><td>Cobertura de vida para toda a família</td><td class="no-value">Não existe</td></tr>
+          <tr class="row-new"><td class="field-name">Status</td><td>Ativo</td><td class="no-value">Não existe</td></tr>
+          <tr class="row-new"><td class="field-name">Margem de Lucro</td><td>22,0%</td><td class="no-value">Não existe</td></tr>
+          <tr class="row-new"><td class="field-name">Segmento</td><td>Pessoa Física</td><td class="no-value">Não existe</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-label" style="margin-top:16px">Objetos Relacionados</div>
+      <div class="related-block">
+        <div class="related-header" onclick="toggleRelated(this)">
+          <span>PricebookEntry — Lista de Preços Padrão</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="slds-badge" style="background:#e3f6e8;color:#2e844a">Novo</span>
+            <i class="chevron open">›</i>
+          </div>
+        </div>
+        <div class="related-body">
+          <table class="diff-table">
+            <tbody>
+              <tr class="row-new"><td class="field-name" style="padding:10px 12px">Preço Unitário</td><td style="padding:10px 12px">R$ 210,00</td><td class="no-value" style="padding:10px 12px">Não existe</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="wizard-footer">
+  <div class="footer-left">
+    <span><strong>3</strong> produtos a migrar</span>
+    <span class="slds-badge" style="background:#fef3c7;color:#92400e">6 campos alterados</span>
+    <span class="slds-badge" style="background:#e3f6e8;color:#2e844a">1 produto novo</span>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-neutral">← Voltar</button>
+    <button class="btn btn-primary">Confirmar Migração →</button>
+  </div>
+</div>
+</div>
+
+<script>
+setTimeout(() => {
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('diffState').style.display = 'block';
+}, 1800);
+
+function showProduct(idx, el) {
+  document.querySelectorAll('.prod-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  [0,1,2].forEach(i => {
+    document.getElementById('panel-'+i).style.display = i === idx ? 'block' : 'none';
+  });
+}
+
+function toggleRelated(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.chevron');
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  chevron.classList.toggle('open', !isOpen);
+}
+</script>
+</body>
+</html>

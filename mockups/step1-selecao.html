@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Etapa 1 — Selecionar Produtos</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Salesforce Sans',Arial,sans-serif;background:#f3f2f2;color:#3e3e3c;font-size:13px}
+
+/* ── SF TOP BAR ── */
+.sf-bar{background:#1b5297;height:48px;display:flex;align-items:center;padding:0 16px;gap:12px}
+.sf-logo{color:#fff;font-size:22px;font-weight:900;letter-spacing:-1px;margin-right:8px}
+.sf-search{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:5px 12px;color:#fff;font-size:13px;width:280px}
+.sf-search::placeholder{color:rgba(255,255,255,.6)}
+.sf-username{color:rgba(255,255,255,.8);font-size:12px;margin-left:auto}
+.sf-avatar{width:28px;height:28px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1b5297;cursor:pointer;flex-shrink:0}
+
+/* ── APP NAV ── */
+.app-nav{background:#fff;border-bottom:2px solid #dddbda;padding:0 20px;display:flex}
+.app-tab{padding:10px 16px;color:#706e6b;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.app-tab.active{color:#0176d3;border-bottom-color:#0176d3;font-weight:700}
+
+/* ── PAGE ── */
+.page-wrap{padding:16px 24px;max-width:1100px;margin:0 auto}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:11px;color:#706e6b;margin-bottom:10px}
+.breadcrumb a{color:#0176d3;cursor:pointer}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.page-title{font-size:20px;font-weight:700;color:#3e3e3c}
+.page-subtitle{font-size:12px;color:#706e6b;margin-top:4px}
+
+/* ── PROGRESS STEPS ── */
+.steps-card{background:#fff;border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.06);padding:16px 20px;margin-bottom:16px}
+.steps{display:flex;align-items:center}
+.step-item{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.step-connector{flex:1;height:2px;background:#dddbda;margin:0 12px;min-width:40px}
+.step-circle{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.step-circle.active{background:#0176d3;color:#fff;box-shadow:0 0 0 4px rgba(1,118,211,.2)}
+.step-circle.pending{background:#f3f2f2;color:#aeacab;border:2px solid #dddbda}
+.step-num{font-size:10px;color:#706e6b;font-weight:600}
+.step-label{font-size:12px;font-weight:600;color:#706e6b}
+.step-label.active{color:#0176d3}
+
+/* ── CARD ── */
+.card{background:#fff;border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.06)}
+
+/* ── BUTTONS ── */
+.btn{padding:7px 16px;border-radius:4px;border:none;cursor:pointer;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:#0176d3;color:#fff}
+.btn-primary:hover{background:#014486}
+.btn-primary:disabled{background:#c9c7c5;cursor:not-allowed;color:#706e6b}
+.btn-neutral{background:#fff;color:#0176d3;border:1px solid #0176d3}
+.btn-neutral:hover{background:#f3f8fe}
+
+/* ── INPUT ── */
+.input{border:1px solid #dddbda;border-radius:4px;padding:7px 10px;font-size:13px;color:#3e3e3c;width:100%}
+.input:focus{outline:none;border-color:#0176d3;box-shadow:0 0 0 3px rgba(1,118,211,.15)}
+
+/* ── PILLS ── */
+.pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:700}
+.pill-green{background:#e3f6e8;color:#2e844a}
+.pill-red{background:#fde8e8;color:#ba0517}
+.pill-gray{background:#f3f2f2;color:#706e6b}
+
+/* ── TABLE ── */
+.prod-table{width:100%;border-collapse:collapse}
+.prod-table thead tr{background:#f3f2f2;border-bottom:2px solid #dddbda}
+.prod-table th{padding:9px 12px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#706e6b;white-space:nowrap}
+.prod-table th.center{text-align:center}
+.prod-table tbody tr{border-bottom:1px solid #f3f2f2;cursor:pointer;transition:background .1s}
+.prod-table tbody tr:hover{background:#f8f8f8}
+.prod-table tbody tr.selected{background:#e8f4fd}
+.prod-table td{padding:10px 12px;vertical-align:middle}
+.prod-table td.center{text-align:center}
+.prod-name{font-weight:600;font-size:13px;color:#0176d3}
+.prod-code{font-size:11px;color:#706e6b;margin-top:2px}
+
+/* ── CHECKBOX ── */
+.cb{width:16px;height:16px;accent-color:#0176d3;cursor:pointer}
+
+/* ── FOOTER ── */
+.footer{position:sticky;bottom:0;background:#fff;border-top:2px solid #dddbda;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 -4px 12px rgba(0,0,0,.08)}
+.footer-info{font-size:13px;color:#706e6b}
+.footer-info strong{color:#0176d3}
+
+/* ── EMPTY STATE ── */
+.empty-state{display:flex;flex-direction:column;align-items:center;padding:48px 0;color:#706e6b;gap:10px}
+.empty-icon{font-size:40px;opacity:.4}
+</style>
+</head>
+<body>
+
+<!-- SF TOP BAR -->
+<div class="sf-bar">
+  <div class="sf-logo">☁</div>
+  <input class="sf-search" placeholder="🔍  Pesquisar no Salesforce..."/>
+  <span class="sf-username">Mariana Ferreira</span>
+  <div class="sf-avatar">MF</div>
+</div>
+
+<!-- APP NAV -->
+<div class="app-nav">
+  <div class="app-tab">Início</div>
+  <div class="app-tab">Produtos</div>
+  <div class="app-tab active">Migração de Parametrização</div>
+</div>
+
+<!-- PAGE -->
+<div class="page-wrap">
+
+  <div class="breadcrumb">
+    <a>Migração de Parametrização</a>
+    <span>/</span>
+    <span>Nova Migração</span>
+  </div>
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Nova Migração de Parametrização</div>
+      <div class="page-subtitle">Selecione os produtos que deseja migrar de Homologação para Produção</div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="steps-card">
+    <div class="steps">
+      <div class="step-item">
+        <div class="step-circle active">1</div>
+        <div>
+          <div class="step-num">ETAPA 1 DE 4</div>
+          <div class="step-label active">Selecionar Produtos</div>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item">
+        <div class="step-circle pending">2</div>
+        <div>
+          <div class="step-num">ETAPA 2 DE 4</div>
+          <div class="step-label">Revisar Diferenças</div>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item">
+        <div class="step-circle pending">3</div>
+        <div>
+          <div class="step-num">ETAPA 3 DE 4</div>
+          <div class="step-label">Confirmar Migração</div>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item">
+        <div class="step-circle pending">4</div>
+        <div>
+          <div class="step-num">ETAPA 4 DE 4</div>
+          <div class="step-label">Resultado</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main card -->
+  <div class="card" style="margin-bottom:80px">
+
+    <!-- Search -->
+    <div style="padding:14px 16px;border-bottom:1px solid #f3f2f2">
+      <div style="position:relative;max-width:400px">
+        <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#aeacab">🔍</span>
+        <input id="searchInput" class="input" style="padding-left:32px" placeholder="Buscar produto pelo nome..." oninput="render()"/>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div style="overflow-x:auto">
+      <table class="prod-table">
+        <thead>
+          <tr>
+            <th style="width:40px">
+              <input type="checkbox" class="cb" id="cbAll" onchange="toggleAll(this)"/>
+            </th>
+            <th>Produto</th>
+            <th style="width:140px">Família</th>
+            <th style="width:100px">Status</th>
+            <th style="width:110px" class="center">Existe em PROD</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="emptyState" class="empty-state" style="display:none">
+      <div class="empty-icon">🔍</div>
+      <div style="font-weight:700;font-size:14px">Nenhum produto encontrado</div>
+      <div style="font-size:12px">Tente outro nome</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div style="display:flex;flex-direction:column;gap:2px">
+    <div class="footer-info">
+      <strong id="selCount">0</strong> produto(s) selecionado(s)
+    </div>
+    <div style="font-size:11px;color:#aeacab">Limite de 25 produtos por migração</div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-neutral">Cancelar</button>
+    <button class="btn btn-primary" id="btnNext" disabled onclick="alert('Avançando para Revisar Diferenças...')">
+      Revisar Diferenças →
+    </button>
+  </div>
+</div>
+
+<script>
+const products = [
+  { id:'p1',  code:'PROD-2024-001', name:'Seguro Residencial Plus',      family:'Residencial', active:true,  migrated:true  },
+  { id:'p2',  code:'PROD-2024-002', name:'Seguro Auto Essencial',        family:'Automóveis',  active:true,  migrated:true  },
+  { id:'p3',  code:'PROD-2024-003', name:'Seguro Vida Família',          family:'Vida',        active:true,  migrated:false },
+  { id:'p4',  code:'PROD-2024-004', name:'Seguro Empresarial Start',     family:'Empresarial', active:true,  migrated:true  },
+  { id:'p5',  code:'PROD-2024-005', name:'Proteção Celular Premium',     family:'Eletrônicos', active:true,  migrated:false },
+  { id:'p6',  code:'PROD-2024-006', name:'Seguro Viagem Internacional',  family:'Viagem',      active:true,  migrated:true  },
+  { id:'p7',  code:'PROD-2024-007', name:'Seguro Saúde PME',             family:'Saúde',       active:false, migrated:false },
+  { id:'p8',  code:'PROD-2024-008', name:'Seguro Auto Premium',          family:'Automóveis',  active:true,  migrated:true  },
+  { id:'p9',  code:'PROD-2024-009', name:'Residencial Econômico',        family:'Residencial', active:true,  migrated:false },
+  { id:'p10', code:'PROD-2024-010', name:'Vida Individual Gold',         family:'Vida',        active:true,  migrated:true  },
+  { id:'p11', code:'PROD-2024-011', name:'Seguro Empresarial Pro',       family:'Empresarial', active:true,  migrated:false },
+  { id:'p12', code:'PROD-2024-012', name:'Assistência Viagem Nacional',  family:'Viagem',      active:true,  migrated:true  },
+];
+
+let selected = new Set();
+
+function filtered() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  return products.filter(p => !q || p.name.toLowerCase().includes(q));
+}
+
+function toggleRow(id) {
+  selected.has(id) ? selected.delete(id) : selected.add(id);
+  render();
+}
+
+function toggleAll(cb) {
+  filtered().forEach(p => cb.checked ? selected.add(p.id) : selected.delete(p.id));
+  render();
+}
+
+function render() {
+  const list = filtered();
+  const tbody = document.getElementById('tbody');
+  const empty = document.getElementById('emptyState');
+
+  if (list.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'flex';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = list.map(p => `
+      <tr class="${selected.has(p.id) ? 'selected' : ''}" onclick="toggleRow('${p.id}')">
+        <td>
+          <input type="checkbox" class="cb" ${selected.has(p.id) ? 'checked' : ''}
+            onclick="event.stopPropagation(); toggleRow('${p.id}')"/>
+        </td>
+        <td>
+          <div class="prod-name">${p.name}</div>
+          <div class="prod-code">${p.code}</div>
+        </td>
+        <td><span class="pill pill-gray">${p.family}</span></td>
+        <td>${p.active
+          ? '<span class="pill pill-green">Ativo</span>'
+          : '<span class="pill pill-red">Inativo</span>'}</td>
+        <td class="center">
+          <input type="checkbox" class="cb" ${p.migrated ? 'checked' : ''} disabled
+            onclick="event.stopPropagation()"
+            style="cursor:default;opacity:.7"/>
+        </td>
+      </tr>`).join('');
+  }
+
+  // header checkbox state
+  const cb = document.getElementById('cbAll');
+  const allSel = list.length > 0 && list.every(p => selected.has(p.id));
+  const someSel = list.some(p => selected.has(p.id));
+  cb.checked = allSel;
+  cb.indeterminate = !allSel && someSel;
+
+  // footer
+  document.getElementById('selCount').textContent = selected.size;
+  document.getElementById('btnNext').disabled = selected.size === 0;
+}
+
+function toggleMigrated(id, cb) {
+  const p = products.find(x => x.id === id);
+  if (p) p.migrated = cb.checked;
+}
+
+render();
+</script>
+</body>
+</html>

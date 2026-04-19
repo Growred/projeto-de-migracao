@@ -1,0 +1,314 @@
+<template>
+    <div class="wizard-wrap">
+
+        <!-- ── Page Header ── -->
+        <div class="slds-page-header slds-m-bottom_medium">
+            <div class="slds-page-header__row">
+                <div class="slds-page-header__col-title">
+                    <div class="slds-media__body">
+                        <h1 class="slds-page-header__title">Nova Migração de Parametrização</h1>
+                        <p class="slds-page-header__name-meta">{pageSubtitle}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Progress Indicator ── -->
+        <div class="slds-m-bottom_medium">
+            <lightning-progress-indicator current-step={currentStep} type="base">
+                <lightning-progress-step label="Selecionar Produtos" value="1"></lightning-progress-step>
+                <lightning-progress-step label="Revisar Diferenças"  value="2"></lightning-progress-step>
+                <lightning-progress-step label="Confirmar Migração"  value="3"></lightning-progress-step>
+                <lightning-progress-step label="Resultado"           value="4"></lightning-progress-step>
+            </lightning-progress-indicator>
+        </div>
+
+        <!-- ════════════════════════════════
+             STEP 1 — Selecionar Produtos
+             ════════════════════════════════ -->
+        <template lwc:if={isStep1}>
+            <lightning-card>
+                <div class="slds-p-horizontal_medium slds-p-top_medium slds-p-bottom_small">
+                    <lightning-input
+                        type="search"
+                        label="Buscar produto"
+                        variant="label-hidden"
+                        placeholder="Buscar produto pelo nome..."
+                        value={searchTerm}
+                        onchange={handleSearch}>
+                    </lightning-input>
+                </div>
+
+                <template lwc:if={hasError}>
+                    <div class="slds-p-around_medium">
+                        <div class="slds-notify slds-notify_alert slds-alert_error" role="alert">
+                            <span>Erro ao carregar produtos. Tente novamente.</span>
+                        </div>
+                    </div>
+                </template>
+
+                <template lwc:elseif={isLoading}>
+                    <div class="slds-p-around_large slds-align_absolute-center">
+                        <lightning-spinner alternative-text="Carregando..." size="medium"></lightning-spinner>
+                    </div>
+                </template>
+
+                <template lwc:elseif={isEmpty}>
+                    <div class="slds-p-around_large slds-align_absolute-center">
+                        <p class="slds-text-color_weak">Nenhum produto encontrado</p>
+                    </div>
+                </template>
+
+                <template lwc:else>
+                    <lightning-datatable
+                        key-field="Id"
+                        data={filteredProducts}
+                        columns={columns}
+                        selected-rows={selectedIds}
+                        onrowselection={handleRowSelection}
+                        max-row-selection="25"
+                        column-widths-mode="auto">
+                    </lightning-datatable>
+                </template>
+            </lightning-card>
+
+            <div class="wizard-footer">
+                <p class="slds-text-body_small slds-text-color_weak">
+                    <template lwc:if={hasSelection}>
+                        <strong>{selectedCount}</strong> produto(s) selecionado(s)
+                    </template>
+                    <template lwc:else>
+                        Selecione ao menos um produto para continuar
+                    </template>
+                </p>
+                <div class="footer-actions">
+                    <lightning-button label="Cancelar" onclick={handleCancel}></lightning-button>
+                    <lightning-button
+                        label="Revisar Diferenças →"
+                        variant="brand"
+                        disabled={isNextDisabled}
+                        onclick={handleStep1Next}
+                        class="slds-m-left_small">
+                    </lightning-button>
+                </div>
+            </div>
+        </template>
+
+        <!-- ════════════════════════════════
+             STEP 3 — Confirmar Migração
+             ════════════════════════════════ -->
+        <template lwc:if={isStep3}>
+
+            <lightning-card>
+                <div class="slds-p-around_medium">
+
+                    <!-- Warning -->
+                    <div class="step3-warn slds-m-bottom_medium" role="alert">
+                        <strong>Atenção:</strong> Esta ação irá sobrescrever dados em Produção. Verifique os produtos abaixo antes de confirmar.
+                    </div>
+
+                    <!-- Summary table -->
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th scope="col"><div class="slds-truncate">Produto</div></th>
+                                <th scope="col" style="width:120px"><div class="slds-truncate">Status</div></th>
+                                <th scope="col" style="width:200px"><div class="slds-truncate">Alterações</div></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={step3Summary} for:item="row">
+                                <tr key={row.productCode}>
+                                    <td>
+                                        <div class="slds-text-body_regular slds-truncate" style="font-weight:600">{row.productName}</div>
+                                        <div class="slds-text-body_small slds-text-color_weak">{row.productCode}</div>
+                                    </td>
+                                    <td>
+                                        <lightning-badge label={row.badgeLabel} class={row.badgeClass}></lightning-badge>
+                                    </td>
+                                    <td>
+                                        <span class="slds-text-body_small slds-text-color_weak">{row.changesText}</span>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+
+                </div>
+            </lightning-card>
+
+            <div class="wizard-footer">
+                <div></div>
+                <div class="footer-actions">
+                    <lightning-button
+                        label="← Voltar"
+                        onclick={handleBack}
+                        disabled={isMigrating}>
+                    </lightning-button>
+                    <lightning-button
+                        label="Migrar para Produção"
+                        variant="destructive"
+                        onclick={handleStep3Next}
+                        disabled={isMigrating}
+                        class="slds-m-left_small">
+                    </lightning-button>
+                </div>
+            </div>
+
+        </template>
+
+        <!-- ════════════════════════════════
+             STEP 2 — Revisar Diferenças
+             ════════════════════════════════ -->
+        <template lwc:if={isStep2}>
+
+            <!-- Loading -->
+            <template lwc:if={isDiffLoading}>
+                <lightning-card>
+                    <div class="slds-p-around_xx-large slds-align_absolute-center">
+                        <lightning-spinner alternative-text="Comparando com Produção..." size="medium"></lightning-spinner>
+                        <p class="slds-m-top_medium slds-text-color_weak">Comparando com Produção...</p>
+                    </div>
+                </lightning-card>
+            </template>
+
+            <!-- Error -->
+            <template lwc:elseif={hasDiffError}>
+                <lightning-card>
+                    <div class="slds-p-around_medium">
+                        <div class="slds-notify slds-notify_alert slds-alert_error" role="alert">
+                            <span>{diffErrorMessage}</span>
+                        </div>
+                    </div>
+                </lightning-card>
+            </template>
+
+            <!-- Results -->
+            <template lwc:else>
+                <lightning-card>
+
+                    <!-- Summary bar -->
+                    <div class="summary-bar slds-p-horizontal_medium slds-p-vertical_x-small slds-border_bottom">
+                        <span class="slds-text-body_small slds-text-color_weak slds-m-right_small">
+                            {diffResults.length} produtos analisados
+                        </span>
+                        <lightning-badge label={summaryChanged} class="badge-changed"></lightning-badge>
+                        <lightning-badge label={summaryNew}     class="badge-new slds-m-left_x-small"></lightning-badge>
+                    </div>
+
+                    <!-- Product tabs -->
+                    <div class="slds-tabs_default">
+                        <ul class="slds-tabs_default__nav" role="tablist">
+                            <template for:each={diffResults} for:item="result" for:index="idx">
+                                <li key={result.productCode}
+                                    class={result.tabClass}
+                                    role="presentation">
+                                    <a class="slds-tabs_default__link"
+                                       role="tab"
+                                       data-index={idx}
+                                       onclick={handleTabClick}>
+                                        <span class={result.dotClass}></span>
+                                        {result.productName}
+                                        <lightning-badge label={result.badgeLabel} class={result.badgeClass}></lightning-badge>
+                                    </a>
+                                </li>
+                            </template>
+                        </ul>
+
+                        <!-- Active tab content -->
+                        <template lwc:if={activeDiffResult}>
+                            <div class="slds-tabs_default__content slds-show slds-p-around_medium">
+
+                                <!-- New product notice -->
+                                <template lwc:if={activeDiffResult.isNew}>
+                                    <div class="slds-box new-product-banner slds-m-bottom_medium">
+                                        <p>
+                                            <strong>Produto novo — não existe em Produção.</strong><br/>
+                                            <span class="slds-text-body_small">
+                                                Todos os campos serão criados em PROD ao confirmar a migração.
+                                            </span>
+                                        </p>
+                                    </div>
+                                </template>
+
+                                <!-- Diff table -->
+                                <p class="section-label slds-m-bottom_x-small">
+                                    Campos do Produto — {activeDiffResult.productCode}
+                                </p>
+                                <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-m-bottom_medium">
+                                    <thead>
+                                        <tr class="slds-line-height_reset">
+                                            <th scope="col" style="width:200px"><div class="slds-truncate">Campo</div></th>
+                                            <th scope="col"><div class="slds-truncate">Homologação (novo)</div></th>
+                                            <th scope="col"><div class="slds-truncate">Produção (atual)</div></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={activeDiffResult.fields} for:item="field">
+                                            <tr key={field.fieldName} class={field.rowClass}>
+                                                <td><div class="slds-truncate field-name">{field.fieldLabel}</div></td>
+                                                <td><div class="slds-truncate">{field.hmlValue}</div></td>
+                                                <td><div class="slds-truncate">{field.prodDisplay}</div></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+
+                                <!-- Related objects -->
+                                <template lwc:if={activeDiffResult.hasRelated}>
+                                    <p class="section-label slds-m-bottom_x-small">Objetos Relacionados</p>
+                                    <lightning-accordion allow-multiple-sections-open>
+                                        <template for:each={activeDiffResult.relatedObjects} for:item="related">
+                                            <lightning-accordion-section
+                                                key={related.objectName}
+                                                label={related.sectionLabel}>
+                                                <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                                                    <thead>
+                                                        <tr class="slds-line-height_reset">
+                                                            <th scope="col" style="width:200px"><div class="slds-truncate">Campo</div></th>
+                                                            <th scope="col"><div class="slds-truncate">Produção (atual)</div></th>
+                                                            <th scope="col"><div class="slds-truncate">Homologação (novo)</div></th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <template for:each={related.fields} for:item="field">
+                                                            <tr key={field.fieldName} class={field.rowClass}>
+                                                                <td><div class="slds-truncate field-name">{field.fieldLabel}</div></td>
+                                                                <td><div class="slds-truncate">{field.prodDisplay}</div></td>
+                                                                <td><div class="slds-truncate">{field.hmlValue}</div></td>
+                                                            </tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </lightning-accordion-section>
+                                        </template>
+                                    </lightning-accordion>
+                                </template>
+
+                            </div>
+                        </template>
+                    </div>
+
+                </lightning-card>
+
+                <div class="wizard-footer">
+                    <div class="footer-summary">
+                        <span class="slds-text-body_small slds-text-color_weak slds-m-right_small">
+                            {selectedCount} produtos a migrar
+                        </span>
+                        <lightning-badge label={summaryChanged} class="badge-changed"></lightning-badge>
+                        <lightning-badge label={summaryNew}     class="badge-new slds-m-left_x-small"></lightning-badge>
+                    </div>
+                    <div class="footer-actions">
+                        <lightning-button label="← Voltar"            onclick={handleBack}></lightning-button>
+                        <lightning-button label="Confirmar Migração →" variant="brand"
+                            onclick={handleStep2Next} class="slds-m-left_small">
+                        </lightning-button>
+                    </div>
+                </div>
+            </template>
+
+        </template>
+
+    </div>
+</template>

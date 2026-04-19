@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Etapa 4 — Resultado</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/design-system/2.21.4/styles/salesforce-lightning-design-system.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Salesforce Sans',Arial,sans-serif;background:#f3f2f2;color:#3e3e3c;font-size:13px}
+
+.sf-bar{background:#1b5297;height:48px;display:flex;align-items:center;padding:0 16px;gap:12px}
+.sf-logo{color:#fff;font-size:22px;font-weight:900;letter-spacing:-1px;margin-right:8px}
+.sf-search{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:5px 12px;color:#fff;font-size:13px;width:280px}
+.sf-search::placeholder{color:rgba(255,255,255,.6)}
+.sf-username{color:rgba(255,255,255,.8);font-size:12px;margin-left:auto}
+.sf-avatar{width:28px;height:28px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1b5297;cursor:pointer;flex-shrink:0}
+
+.app-nav{background:#fff;border-bottom:2px solid #dddbda;padding:0 20px;display:flex}
+.app-tab{padding:10px 16px;color:#706e6b;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.app-tab.active{color:#0176d3;border-bottom-color:#0176d3;font-weight:700}
+
+.page-wrap{padding:16px 24px;max-width:1100px;margin:0 auto}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:11px;color:#706e6b;margin-bottom:10px}
+.breadcrumb a{color:#0176d3;cursor:pointer}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.page-title{font-size:20px;font-weight:700}
+.page-subtitle{font-size:12px;color:#706e6b;margin-top:4px}
+
+/* Steps */
+.steps-card{background:#fff;border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.06);padding:16px 20px;margin-bottom:16px}
+.steps{display:flex;align-items:center}
+.step-item{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.step-connector{flex:1;height:2px;margin:0 12px;min-width:40px}
+.step-connector.done{background:#0176d3}
+.step-circle{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.step-circle.done{background:#0176d3;color:#fff}
+.step-circle.active{background:#0176d3;color:#fff;box-shadow:0 0 0 4px rgba(1,118,211,.2)}
+.step-num{font-size:10px;color:#706e6b;font-weight:600}
+.step-label{font-size:12px;font-weight:600;color:#706e6b}
+.step-label.done{color:#0176d3}
+.step-label.active{color:#0176d3}
+
+/* Card */
+.card{background:#fff;border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.06)}
+
+/* Result banner */
+.result-banner{display:flex;align-items:center;gap:16px;padding:20px 24px;border-radius:4px 4px 0 0;border-bottom:1px solid #dddbda}
+.result-banner.success{background:#f0fdf4}
+.result-banner.error{background:#fde8e8}
+.result-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.result-icon.success{background:#2e844a}
+.result-icon.partial{background:#f59e0b}
+.result-icon.error{background:#ba0517}
+.result-title{font-size:16px;font-weight:700;margin-bottom:2px}
+.result-title.success{color:#166534}
+.result-title.error{color:#7f1d1d}
+.result-meta{font-size:12px;color:#706e6b}
+
+/* Stats row */
+.stats-row{display:flex;gap:0;border-bottom:1px solid #f3f2f2}
+.stat-cell{flex:1;padding:14px 24px;border-right:1px solid #f3f2f2;text-align:center}
+.stat-cell:last-child{border-right:none}
+.stat-num{font-size:22px;font-weight:700;line-height:1}
+.stat-num.green{color:#2e844a}
+.stat-num.red{color:#ba0517}
+.stat-num.gray{color:#706e6b}
+.stat-label{font-size:11px;color:#706e6b;margin-top:4px;text-transform:uppercase;letter-spacing:.3px;font-weight:600}
+
+/* Result table */
+.result-table{width:100%;border-collapse:collapse}
+.result-table thead tr{background:#f3f2f2;border-bottom:2px solid #dddbda}
+.result-table th{padding:9px 16px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#706e6b}
+.result-table tbody tr{border-bottom:1px solid #f3f2f2}
+.result-table tbody tr:last-child{border-bottom:none}
+.result-table td{padding:12px 16px;vertical-align:middle;font-size:13px}
+.prod-name{font-weight:600;color:#3e3e3c}
+.prod-code{font-size:11px;color:#706e6b;margin-top:2px}
+
+/* Status badges */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:700}
+.badge-ok{background:#e3f6e8;color:#2e844a}
+.badge-err{background:#fde8e8;color:#ba0517}
+
+/* Error message */
+.err-msg{font-size:12px;color:#ba0517;margin-top:3px}
+
+/* Footer */
+.wizard-footer{position:sticky;bottom:0;background:#fff;border-top:2px solid #dddbda;padding:12px 24px;display:flex;align-items:center;justify-content:flex-end;gap:8px;box-shadow:0 -4px 12px rgba(0,0,0,.08);z-index:40;max-width:1100px;margin:0 auto}
+
+/* Buttons */
+.btn{padding:7px 16px;border-radius:4px;border:none;cursor:pointer;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.btn-neutral{background:#fff;color:#0176d3;border:1px solid #0176d3}
+.btn-neutral:hover{background:#f3f8fe}
+.btn-primary{background:#0176d3;color:#fff}
+.btn-primary:hover{background:#014486}
+
+/* State toggle (for demo only) */
+.demo-toggle{position:fixed;top:60px;right:16px;background:#fff;border:1px solid #dddbda;border-radius:4px;padding:8px 10px;font-size:11px;z-index:100;display:flex;flex-direction:column;gap:4px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.demo-toggle span{font-weight:700;color:#706e6b;margin-bottom:2px}
+.demo-btn{padding:3px 8px;border-radius:3px;border:1px solid #dddbda;background:#f3f2f2;cursor:pointer;font-size:11px}
+.demo-btn.on{background:#0176d3;color:#fff;border-color:#0176d3}
+</style>
+</head>
+<body>
+
+<div class="sf-bar">
+  <div class="sf-logo">☁</div>
+  <input class="sf-search" placeholder="Pesquisar no Salesforce..."/>
+  <span class="sf-username">Mariana Ferreira</span>
+  <div class="sf-avatar">MF</div>
+</div>
+<div class="app-nav">
+  <div class="app-tab">Início</div>
+  <div class="app-tab">Produtos</div>
+  <div class="app-tab active">Migração de Parametrização</div>
+</div>
+
+<!-- Demo toggle (remove in production) -->
+<div class="demo-toggle">
+  <span>Demo</span>
+  <button class="demo-btn" data-state="success" onclick="setState('success')">Sucesso</button>
+  <button class="demo-btn" data-state="error"   onclick="setState('error')">Falha</button>
+</div>
+
+<div class="page-wrap">
+  <div class="breadcrumb">
+    <a>Migração de Parametrização</a><span>/</span><span>Nova Migração</span>
+  </div>
+  <div class="page-header">
+    <div>
+      <div class="page-title">Nova Migração de Parametrização</div>
+      <div class="page-subtitle" id="pageSubtitle">Migração concluída</div>
+    </div>
+  </div>
+
+  <!-- Steps — all done -->
+  <div class="steps-card">
+    <div class="steps">
+      <div class="step-item">
+        <div class="step-circle done">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="14" height="14" fill="currentColor">
+            <path d="M19.1 42.5L3.5 26.9c-.7-.7-.7-1.8 0-2.5l2.4-2.4c.7-.7 1.8-.7 2.5 0L20.3 35.4 43.6 12.1c.7-.7 1.8-.7 2.5 0l2.4 2.4c.7.7.7 1.8 0 2.5L21.6 42.5c-.8.7-1.9.7-2.5 0z"/>
+          </svg>
+        </div>
+        <div><div class="step-num">ETAPA 1 DE 4</div><div class="step-label done">Selecionar Produtos</div></div>
+      </div>
+      <div class="step-connector done"></div>
+      <div class="step-item">
+        <div class="step-circle done">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="14" height="14" fill="currentColor">
+            <path d="M19.1 42.5L3.5 26.9c-.7-.7-.7-1.8 0-2.5l2.4-2.4c.7-.7 1.8-.7 2.5 0L20.3 35.4 43.6 12.1c.7-.7 1.8-.7 2.5 0l2.4 2.4c.7.7.7 1.8 0 2.5L21.6 42.5c-.8.7-1.9.7-2.5 0z"/>
+          </svg>
+        </div>
+        <div><div class="step-num">ETAPA 2 DE 4</div><div class="step-label done">Revisar Diferenças</div></div>
+      </div>
+      <div class="step-connector done"></div>
+      <div class="step-item">
+        <div class="step-circle done">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="14" height="14" fill="currentColor">
+            <path d="M19.1 42.5L3.5 26.9c-.7-.7-.7-1.8 0-2.5l2.4-2.4c.7-.7 1.8-.7 2.5 0L20.3 35.4 43.6 12.1c.7-.7 1.8-.7 2.5 0l2.4 2.4c.7.7.7 1.8 0 2.5L21.6 42.5c-.8.7-1.9.7-2.5 0z"/>
+          </svg>
+        </div>
+        <div><div class="step-num">ETAPA 3 DE 4</div><div class="step-label done">Confirmar Migração</div></div>
+      </div>
+      <div class="step-connector done"></div>
+      <div class="step-item">
+        <div class="step-circle active">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="14" height="14" fill="currentColor">
+            <path d="M19.1 42.5L3.5 26.9c-.7-.7-.7-1.8 0-2.5l2.4-2.4c.7-.7 1.8-.7 2.5 0L20.3 35.4 43.6 12.1c.7-.7 1.8-.7 2.5 0l2.4 2.4c.7.7.7 1.8 0 2.5L21.6 42.5c-.8.7-1.9.7-2.5 0z"/>
+          </svg>
+        </div>
+        <div><div class="step-num">ETAPA 4 DE 4</div><div class="step-label active">Resultado</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main card -->
+  <div class="card" style="margin-bottom:80px">
+
+    <!-- Banner -->
+    <div class="result-banner success" id="resultBanner">
+      <div class="result-icon success" id="resultIcon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="22" height="22" fill="#fff">
+          <path d="M19.1 42.5L3.5 26.9c-.7-.7-.7-1.8 0-2.5l2.4-2.4c.7-.7 1.8-.7 2.5 0L20.3 35.4 43.6 12.1c.7-.7 1.8-.7 2.5 0l2.4 2.4c.7.7.7 1.8 0 2.5L21.6 42.5c-.8.7-1.9.7-2.5 0z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="result-title success" id="resultTitle">Migração concluída com sucesso!</div>
+        <div class="result-meta" id="resultMeta">3 de 3 produtos migrados para Produção · <span id="resultTime"></span></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-cell">
+        <div class="stat-num green" id="statOk">3</div>
+        <div class="stat-label">Migrados</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num red" id="statErr">0</div>
+        <div class="stat-label">Erros</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num gray">14/04/2026</div>
+        <div class="stat-label">Data</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num gray">Mariana F.</div>
+        <div class="stat-label">Responsável</div>
+      </div>
+    </div>
+
+    <!-- Per-product result table -->
+    <table class="result-table" id="resultTable" style="table-layout:fixed">
+      <colgroup>
+        <col style="width:auto"/>
+        <col style="width:130px"/>
+        <col style="width:42%"/>
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Resultado</th>
+          <th>Detalhe</th>
+        </tr>
+      </thead>
+      <tbody id="resultBody"></tbody>
+    </table>
+
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="wizard-footer">
+  <button class="btn btn-primary" onclick="window.location.href='step1-selecao.html'">
+    Concluir
+  </button>
+</div>
+
+<script>
+const PRODUCTS = [
+  { code:'PROD-2024-001', name:'Seguro Residencial Plus' },
+  { code:'PROD-2024-002', name:'Seguro Auto Essencial'   },
+  { code:'PROD-2024-003', name:'Seguro Vida Família'     },
+];
+
+const STATES = {
+  success: [
+    { ...PRODUCTS[0], ok:true },
+    { ...PRODUCTS[1], ok:true },
+    { ...PRODUCTS[2], ok:true },
+  ],
+  error: [
+    { ...PRODUCTS[0], ok:true  },
+    { ...PRODUCTS[1], ok:false, err:'Timeout ao conectar com Produção (HTTP 504)' },
+    { ...PRODUCTS[2], ok:true  },
+  ],
+};
+
+const now = new Date();
+document.getElementById('resultTime').textContent =
+  now.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+
+const SVG_CHECK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="22" height="22" fill="#fff"><path d="M19.1 42.5L3.5 26.9c-.7-.7-.7-1.8 0-2.5l2.4-2.4c.7-.7 1.8-.7 2.5 0L20.3 35.4 43.6 12.1c.7-.7 1.8-.7 2.5 0l2.4 2.4c.7.7.7 1.8 0 2.5L21.6 42.5c-.8.7-1.9.7-2.5 0z"/></svg>`;
+const SVG_WARN  = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="22" height="22" fill="#fff"><path d="M26 2C12.7 2 2 12.7 2 26s10.7 24 24 24 24-10.7 24-24S39.3 2 26 2zm2.5 35h-5v-5h5v5zm0-10h-5V15h5v12z"/></svg>`;
+
+function setState(state) {
+  document.querySelectorAll('.demo-btn').forEach(b =>
+    b.classList.toggle('on', b.dataset.state === state));
+
+  const rows     = STATES[state];
+  const okCount  = rows.filter(r => r.ok).length;
+  const errCount = rows.length - okCount;
+  const isOk     = state === 'success';
+
+  // banner
+  document.getElementById('resultBanner').className = 'result-banner ' + state;
+  document.getElementById('resultIcon').className   = 'result-icon '   + state;
+  document.getElementById('resultIcon').innerHTML   = isOk ? SVG_CHECK : SVG_WARN;
+  document.getElementById('resultTitle').className  = 'result-title '  + state;
+  document.getElementById('resultTitle').textContent = isOk
+    ? 'Migração concluída com sucesso!'
+    : 'Migração concluída com erros';
+  document.getElementById('resultMeta').textContent = isOk
+    ? `${okCount} de ${rows.length} produtos migrados para Produção`
+    : `${okCount} de ${rows.length} migrado${okCount !== 1 ? 's' : ''} · ${errCount} com falha`;
+
+  // stats
+  document.getElementById('statOk').textContent  = okCount;
+  document.getElementById('statErr').textContent = errCount;
+
+  // table rows
+  document.getElementById('resultBody').innerHTML = rows.map(r => `
+    <tr>
+      <td>
+        <div class="prod-name">${r.name}</div>
+        <div class="prod-code">${r.code}</div>
+      </td>
+      <td>
+        ${r.ok
+          ? '<span class="badge badge-ok"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="10" height="10" fill="currentColor"><path d="M19.1 42.5L3.5 26.9c-.7-.7-.7-1.8 0-2.5l2.4-2.4c.7-.7 1.8-.7 2.5 0L20.3 35.4 43.6 12.1c.7-.7 1.8-.7 2.5 0l2.4 2.4c.7.7.7 1.8 0 2.5L21.6 42.5c-.8.7-1.9.7-2.5 0z"/></svg> Migrado</span>'
+          : '<span class="badge badge-err">Falhou</span>'
+        }
+      </td>
+      <td>
+        ${r.ok
+          ? '<span style="font-size:12px;color:#706e6b">Upsert concluído em PROD</span>'
+          : `<span class="err-msg">${r.err}</span>`
+        }
+      </td>
+    </tr>`).join('');
+}
+
+// init with success
+setState('success');
+</script>
+</body>
+</html>

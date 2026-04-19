@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Product Migration Tool — Mockups</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Salesforce Sans',Arial,sans-serif;background:#f3f2f2;color:#3e3e3c;font-size:13px}
+
+  /* ── TOP META NAV ── */
+  .meta-nav{background:#fff;border-bottom:1px solid #dddbda;padding:8px 24px;display:flex;gap:12px;align-items:center}
+  .meta-nav span{font-size:11px;color:#706e6b;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .meta-btn{padding:6px 18px;border-radius:20px;border:none;cursor:pointer;font-size:12px;font-weight:700;transition:all .15s}
+  .meta-btn.good{background:#2e844a;color:#fff}
+  .meta-btn.medium{background:#f59e0b;color:#fff}
+  .meta-btn.bad{background:#ba0517;color:#fff}
+  .meta-btn.active{box-shadow:0 0 0 3px rgba(1,118,211,.4);outline:none}
+  .badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-left:8px}
+  .badge.good{background:#e3f6e8;color:#2e844a}
+  .badge.medium{background:#fef3c7;color:#92400e}
+  .badge.bad{background:#fde8e8;color:#ba0517}
+
+  /* ── SF TOPBAR ── */
+  .sf-bar{background:#1b5297;height:48px;display:flex;align-items:center;padding:0 16px;gap:0}
+  .sf-logo{color:#fff;font-size:22px;margin-right:20px;font-weight:900;letter-spacing:-1px}
+  .sf-search{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:5px 12px;color:#fff;font-size:13px;width:260px}
+  .sf-search::placeholder{color:rgba(255,255,255,.6)}
+  .sf-avatar{width:28px;height:28px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1b5297;margin-left:auto;cursor:pointer}
+
+  /* ── SF APP NAV ── */
+  .app-nav{background:#fff;border-bottom:2px solid #dddbda;padding:0 16px;display:flex;gap:0}
+  .app-tab{padding:10px 16px;color:#706e6b;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+  .app-tab.active{color:#0176d3;border-bottom-color:#0176d3;font-weight:700}
+
+  /* ── LAYOUT ── */
+  .page-wrap{padding:16px 24px;max-width:1200px;margin:0 auto}
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .page-title{font-size:18px;font-weight:700;color:#3e3e3c}
+  .page-subtitle{font-size:12px;color:#706e6b;margin-top:2px}
+
+  /* ── CARD ── */
+  .card{background:#fff;border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.06)}
+  .card-header{padding:12px 16px;border-bottom:1px solid #f3f2f2;display:flex;align-items:center;justify-content:space-between}
+  .card-title{font-weight:700;font-size:13px;color:#3e3e3c}
+  .card-body{padding:16px}
+
+  /* ── BUTTONS ── */
+  .btn{padding:7px 16px;border-radius:4px;border:none;cursor:pointer;font-size:13px;font-weight:700;transition:all .1s;display:inline-flex;align-items:center;gap:6px}
+  .btn-primary{background:#0176d3;color:#fff}
+  .btn-primary:hover{background:#014486}
+  .btn-neutral{background:#fff;color:#0176d3;border:1px solid #0176d3}
+  .btn-neutral:hover{background:#f3f8fe}
+  .btn-success{background:#2e844a;color:#fff}
+  .btn-success:hover{background:#1c5c31}
+  .btn-danger{background:#fff;color:#ba0517;border:1px solid #ba0517}
+  .btn-destructive{background:#ba0517;color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* ── FORM ELEMENTS ── */
+  .input{border:1px solid #dddbda;border-radius:4px;padding:6px 10px;font-size:13px;width:100%;color:#3e3e3c}
+  .input:focus{outline:none;border-color:#0176d3;box-shadow:0 0 0 3px rgba(1,118,211,.2)}
+  label{display:block;font-size:11px;font-weight:700;color:#3e3e3c;margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px}
+
+  /* ── CHECKBOX ── */
+  .checkbox-wrap{display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 0;border-bottom:1px solid #f3f2f2}
+  .checkbox-wrap:last-child{border-bottom:none}
+  .checkbox-wrap input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:#0176d3}
+
+  /* ── BADGES / PILLS ── */
+  .pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:700}
+  .pill-blue{background:#e8f4fd;color:#0176d3}
+  .pill-green{background:#e3f6e8;color:#2e844a}
+  .pill-yellow{background:#fef3c7;color:#92400e}
+  .pill-red{background:#fde8e8;color:#ba0517}
+  .pill-gray{background:#f3f2f2;color:#706e6b}
+
+  /* ── DIFF TABLE ── */
+  .diff-table{width:100%;border-collapse:collapse;font-size:12px}
+  .diff-table th{background:#f3f2f2;padding:8px 12px;text-align:left;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:#706e6b;border-bottom:2px solid #dddbda}
+  .diff-table td{padding:8px 12px;border-bottom:1px solid #f3f2f2;vertical-align:top}
+  .diff-table tr:hover td{background:#f8f8f8}
+  .diff-changed td{background:#fffbeb!important}
+  .diff-changed td:nth-child(2){color:#92400e}
+  .diff-changed td:nth-child(3){color:#2e844a;font-weight:600}
+  .diff-new td{background:#e3f6e8!important}
+  .diff-same td{color:#706e6b}
+  .diff-icon{font-size:14px;width:20px}
+
+  /* ── PROGRESS STEPS ── */
+  .steps{display:flex;align-items:center;margin-bottom:20px}
+  .step{display:flex;align-items:center;gap:8px;flex:1}
+  .step-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+  .step-circle.done{background:#2e844a;color:#fff}
+  .step-circle.active{background:#0176d3;color:#fff;box-shadow:0 0 0 3px rgba(1,118,211,.25)}
+  .step-circle.pending{background:#f3f2f2;color:#706e6b;border:2px solid #dddbda}
+  .step-line{flex:1;height:2px;background:#dddbda;margin:0 8px}
+  .step-line.done{background:#2e844a}
+  .step-label{font-size:11px;font-weight:600;color:#706e6b;white-space:nowrap}
+  .step-label.active{color:#0176d3}
+  .step-label.done{color:#2e844a}
+
+  /* ── GRID ── */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .flex{display:flex;align-items:center}
+  .flex-between{display:flex;align-items:center;justify-content:space-between}
+  .gap-8{gap:8px}
+  .gap-12{gap:12px}
+  .gap-16{gap:16px}
+  .mt-8{margin-top:8px}
+  .mt-12{margin-top:12px}
+  .mt-16{margin-top:16px}
+  .mb-8{margin-bottom:8px}
+  .mb-12{margin-bottom:12px}
+
+  /* ── MODAL OVERLAY ── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:100}
+  .modal{background:#fff;border-radius:8px;width:860px;max-width:95vw;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .modal-header{padding:16px 20px;border-bottom:1px solid #dddbda;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  .modal-title{font-size:16px;font-weight:700}
+  .modal-close{background:none;border:none;cursor:pointer;font-size:20px;color:#706e6b;line-height:1}
+  .modal-body{padding:20px;overflow-y:auto;flex:1}
+  .modal-footer{padding:12px 20px;border-top:1px solid #dddbda;display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;background:#f8f8f8}
+
+  /* ── TOAST ── */
+  .toast{position:fixed;bottom:24px;right:24px;background:#2e844a;color:#fff;padding:12px 20px;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.2);font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px;z-index:200}
+
+  /* ── SCREENS (show/hide) ── */
+  .screen{display:none}
+  .screen.active{display:block}
+
+  /* ── PRODUCT LIST ── */
+  .product-row{display:grid;grid-template-columns:32px 1fr 120px 100px 80px;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid #f3f2f2;cursor:pointer;transition:background .1s}
+  .product-row:hover{background:#f8f8f8}
+  .product-row.selected{background:#e8f4fd}
+  .product-row-header{background:#f3f2f2;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:#706e6b;padding:8px 12px;display:grid;grid-template-columns:32px 1fr 120px 100px 80px;gap:12px;border-bottom:2px solid #dddbda}
+
+  /* ── SPLIT LAYOUT ── */
+  .split{display:grid;grid-template-columns:340px 1fr;gap:16px;height:calc(100vh - 220px)}
+  .split-panel{overflow-y:auto}
+
+  /* ── RESULT ROWS ── */
+  .result-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f3f2f2}
+  .result-icon{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+
+  /* ── SECTION ── */
+  .section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#706e6b;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .section-label::after{content:'';flex:1;height:1px;background:#dddbda}
+
+  /* ── DETAIL FIELD ── */
+  .field-group{margin-bottom:12px}
+  .field-value{padding:6px 10px;background:#f3f2f2;border-radius:4px;font-size:13px;min-height:28px;word-break:break-word}
+  .field-value.empty{color:#aeacab;font-style:italic}
+
+  /* ── OPTION C specific ── */
+  .record-page{background:#f3f2f2;min-height:100vh}
+  .record-header{background:#1b5297;color:#fff;padding:16px 24px}
+  .record-name{font-size:22px;font-weight:700}
+  .record-meta{font-size:12px;opacity:.8;margin-top:4px}
+  .record-tabs{background:#fff;border-bottom:2px solid #dddbda;padding:0 24px;display:flex}
+  .record-tab{padding:10px 16px;color:#706e6b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;font-size:13px}
+  .record-tab.active{color:#0176d3;border-bottom-color:#0176d3;font-weight:700}
+  .record-body{padding:20px 24px;max-width:1100px}
+  .record-card{background:#fff;border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.06);margin-bottom:16px}
+  .record-card-header{padding:10px 16px;border-bottom:1px solid #f3f2f2;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:space-between}
+  .record-card-body{padding:16px}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}
+  .field-item{}
+  .field-label{font-size:11px;font-weight:700;color:#706e6b;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+  .field-val{font-size:13px;color:#3e3e3c}
+
+  /* ── INFO BOX ── */
+  .info-box{background:#e8f4fd;border-left:4px solid #0176d3;padding:10px 14px;border-radius:0 4px 4px 0;font-size:12px;color:#014486}
+  .warn-box{background:#fef3c7;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:0 4px 4px 0;font-size:12px;color:#92400e}
+  .error-box{background:#fde8e8;border-left:4px solid #ba0517;padding:10px 14px;border-radius:0 4px 4px 0;font-size:12px;color:#ba0517}
+
+  /* ── COUNTER ── */
+  .counter{background:#0176d3;color:#fff;border-radius:12px;padding:1px 8px;font-size:11px;font-weight:700}
+
+  /* Option C animation for modal */
+  #optionC .modal-overlay{ position:relative;inset:auto;background:none;display:block; }
+  #optionC .modal{ width:100%;max-width:100%;box-shadow:0 4px 24px rgba(0,0,0,.15);border-radius:4px }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════
+     META NAV — selecionar opção
+     ════════════════════════════════════════════════ -->
+<div class="meta-nav" style="position:sticky;top:0;z-index:99;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  <span>Ver Opção:</span>
+  <button class="meta-btn good active" onclick="showScreen('optionA',this)">
+    A — Wizard Passo a Passo <span class="badge good">Boa</span>
+  </button>
+  <button class="meta-btn medium" onclick="showScreen('optionB',this)">
+    B — Dashboard Único <span class="badge medium">Intermediária</span>
+  </button>
+  <button class="meta-btn bad" onclick="showScreen('optionC',this)">
+    C — Modal no Record <span class="badge bad">Fraca</span>
+  </button>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     OPÇÃO A — Wizard Passo a Passo  [BOA]
+     ════════════════════════════════════════════════ -->
+<div id="optionA" class="screen active">
+  <!-- SF Chrome -->
+  <div class="sf-bar">
+    <div class="sf-logo">☁</div>
+    <input class="sf-search" placeholder="Pesquisar no Salesforce..."/>
+    <div class="sf-avatar">MF</div>
+  </div>
+  <div class="app-nav">
+    <div class="app-tab">Início</div>
+    <div class="app-tab">Produtos</div>
+    <div class="app-tab active">Migração de Parametrização</div>
+    <div class="app-tab">Relatórios</div>
+  </div>
+
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Migração de Parametrização</div>
+        <div class="page-subtitle">Homologação → Produção &nbsp;·&nbsp; Apenas leitura em Produção</div>
+      </div>
+      <div class="flex gap-8">
+        <span class="pill pill-blue">🏢 HML: sandbox-hml</span>
+        <span style="color:#706e6b;font-size:18px">→</span>
+        <span class="pill pill-green">🏭 PROD: empresa-prod</span>
+      </div>
+    </div>
+
+    <!-- STEP INDICATOR -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-body">
+        <div class="steps">
+          <div class="step" style="flex:0 0 auto">
+            <div class="step-circle done">✓</div>
+            <div class="step-label done">Selecionar Produtos</div>
+          </div>
+          <div class="step-line done"></div>
+          <div class="step" style="flex:0 0 auto">
+            <div class="step-circle active">2</div>
+            <div class="step-label active">Revisar Diferenças</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" style="flex:0 0 auto">
+            <div class="step-circle pending">3</div>
+            <div class="step-label">Confirmar Migração</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" style="flex:0 0 auto">
+            <div class="step-circle pending">4</div>
+            <div class="step-label">Resultado</div>
+          </div>
+        </div>
+        <div class="info-box">
+          <strong>Etapa 2 de 4 — Revise as diferenças antes de migrar.</strong>
+          Campos em <span style="background:#fffbeb;padding:1px 4px;border-radius:2px;color:#92400e">amarelo</span> serão atualizados em Produção.
+          Campos em <span style="background:#e3f6e8;padding:1px 4px;border-radius:2px;color:#2e844a">verde</span> são novos (não existem em PROD ainda).
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCT TABS -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header">
+        <div class="flex gap-8">
+          <span class="card-title">Produtos selecionados</span>
+          <span class="counter">3</span>
+        </div>
+        <div class="flex gap-8" style="font-size:12px;color:#706e6b">
+          <span>🟡 2 com diferenças</span>
+          <span>🟢 1 novo</span>
+          <span>⚪ 0 idênticos</span>
+        </div>
+      </div>
+      <!-- Product selector tabs -->
+      <div style="display:flex;border-bottom:2px solid #dddbda;padding:0 16px;background:#fafafa">
+        <div style="padding:8px 16px;cursor:pointer;border-bottom:3px solid #0176d3;margin-bottom:-2px;color:#0176d3;font-weight:700;font-size:12px">
+          PROD-2024-001 — Seguro Residencial Plus
+          <span class="pill pill-yellow" style="margin-left:6px">2 diferenças</span>
+        </div>
+        <div style="padding:8px 16px;cursor:pointer;color:#706e6b;font-size:12px">
+          PROD-2024-002 — Seguro Auto Essencial
+          <span class="pill pill-yellow" style="margin-left:6px">5 diferenças</span>
+        </div>
+        <div style="padding:8px 16px;cursor:pointer;color:#706e6b;font-size:12px">
+          PROD-2024-003 — Seguro Vida Família
+          <span class="pill pill-green" style="margin-left:6px">Novo</span>
+        </div>
+      </div>
+
+      <!-- DIFF VIEW -->
+      <div class="card-body">
+        <div class="section-label">Comparativo de Campos — PROD-2024-001</div>
+        <table class="diff-table">
+          <thead>
+            <tr>
+              <th style="width:28px"></th>
+              <th>Campo</th>
+              <th>Valor em Produção (atual)</th>
+              <th>Valor em Homologação (novo)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="diff-same">
+              <td class="diff-icon">⚪</td>
+              <td><strong>ProductCode</strong></td>
+              <td>PROD-2024-001</td>
+              <td>PROD-2024-001</td>
+            </tr>
+            <tr class="diff-same">
+              <td class="diff-icon">⚪</td>
+              <td><strong>Name</strong></td>
+              <td>Seguro Residencial Plus</td>
+              <td>Seguro Residencial Plus</td>
+            </tr>
+            <tr class="diff-changed">
+              <td class="diff-icon">🟡</td>
+              <td><strong>Description</strong></td>
+              <td>Cobertura básica residencial</td>
+              <td>Cobertura residencial ampliada com assistência 24h</td>
+            </tr>
+            <tr class="diff-same">
+              <td class="diff-icon">⚪</td>
+              <td><strong>Family</strong></td>
+              <td>Residencial</td>
+              <td>Residencial</td>
+            </tr>
+            <tr class="diff-changed">
+              <td class="diff-icon">🟡</td>
+              <td><strong>Margem_Lucro__c</strong></td>
+              <td>12,5%</td>
+              <td>14,0%</td>
+            </tr>
+            <tr class="diff-same">
+              <td class="diff-icon">⚪</td>
+              <td><strong>Segmento__c</strong></td>
+              <td>Pessoa Física</td>
+              <td>Pessoa Física</td>
+            </tr>
+            <tr class="diff-same">
+              <td class="diff-icon">⚪</td>
+              <td><strong>IsActive</strong></td>
+              <td>✅ Ativo</td>
+              <td>✅ Ativo</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="mt-16 section-label">Objetos Relacionados</div>
+        <div class="grid-2">
+          <!-- PricebookEntry -->
+          <div style="border:1px solid #dddbda;border-radius:4px;overflow:hidden">
+            <div style="background:#f3f2f2;padding:8px 12px;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:space-between">
+              PricebookEntry (Lista de Preços)
+              <span class="pill pill-yellow">1 diferença</span>
+            </div>
+            <table class="diff-table" style="font-size:11px">
+              <thead><tr><th></th><th>Campo</th><th>PROD</th><th>HML</th></tr></thead>
+              <tbody>
+                <tr class="diff-same"><td>⚪</td><td>Pricebook</td><td>Standard</td><td>Standard</td></tr>
+                <tr class="diff-changed"><td>🟡</td><td>UnitPrice</td><td>R$ 89,90</td><td>R$ 94,90</td></tr>
+                <tr class="diff-same"><td>⚪</td><td>IsActive</td><td>✅</td><td>✅</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Custom Related -->
+          <div style="border:1px solid #dddbda;border-radius:4px;overflow:hidden">
+            <div style="background:#f3f2f2;padding:8px 12px;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:space-between">
+              Cobertura__c (Coberturas)
+              <span class="pill pill-green">2 novos</span>
+            </div>
+            <table class="diff-table" style="font-size:11px">
+              <thead><tr><th></th><th>Nome</th><th>PROD</th><th>HML</th></tr></thead>
+              <tbody>
+                <tr class="diff-same"><td>⚪</td><td>Incêndio</td><td>R$ 50.000</td><td>R$ 50.000</td></tr>
+                <tr class="diff-new"><td>🟢</td><td>Danos Elétricos</td><td>—</td><td>R$ 15.000</td></tr>
+                <tr class="diff-new"><td>🟢</td><td>Vendaval</td><td>—</td><td>R$ 20.000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="flex-between">
+      <button class="btn btn-neutral">← Voltar: Selecionar Produtos</button>
+      <div class="flex gap-8">
+        <span style="font-size:12px;color:#706e6b;align-self:center">3 produtos · 10 diferenças encontradas</span>
+        <button class="btn btn-primary">Continuar: Confirmar Migração →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     OPÇÃO B — Dashboard Único  [INTERMEDIÁRIA]
+     ════════════════════════════════════════════════ -->
+<div id="optionB" class="screen">
+  <div class="sf-bar">
+    <div class="sf-logo">☁</div>
+    <input class="sf-search" placeholder="Pesquisar no Salesforce..."/>
+    <div class="sf-avatar">MF</div>
+  </div>
+  <div class="app-nav">
+    <div class="app-tab">Início</div>
+    <div class="app-tab">Produtos</div>
+    <div class="app-tab active">Migração de Parametrização</div>
+  </div>
+
+  <div class="page-wrap" style="max-width:100%;padding:12px 20px">
+    <div class="flex-between mb-8">
+      <div>
+        <div class="page-title">Migração de Parametrização</div>
+        <div class="page-subtitle">Selecione produtos à esquerda e revise as diferenças à direita</div>
+      </div>
+      <div class="flex gap-8">
+        <span class="pill pill-blue">HML → PROD</span>
+        <button class="btn btn-success" id="btnMigrateB" disabled>Migrar Selecionados (0)</button>
+      </div>
+    </div>
+
+    <!-- SPLIT LAYOUT -->
+    <div class="split">
+      <!-- LEFT: Product list -->
+      <div class="split-panel">
+        <div class="card" style="height:100%">
+          <div class="card-header">
+            <span class="card-title">Produtos em HML</span>
+            <span class="pill pill-gray" id="selectedCount">0 selecionados</span>
+          </div>
+          <div style="padding:8px 12px;border-bottom:1px solid #f3f2f2">
+            <input class="input" placeholder="🔍 Buscar produto..." style="margin-bottom:6px"/>
+            <div class="flex gap-8" style="font-size:11px">
+              <label style="text-transform:none;font-weight:400;display:flex;align-items:center;gap:4px;cursor:pointer">
+                <input type="checkbox"/> Somente com diferenças
+              </label>
+              <label style="text-transform:none;font-weight:400;display:flex;align-items:center;gap:4px;cursor:pointer;margin-left:auto">
+                <input type="checkbox" id="selectAll" onchange="toggleAll(this)"/> Todos
+              </label>
+            </div>
+          </div>
+          <div id="productList">
+            <!-- Product rows generated by JS -->
+          </div>
+          <div style="padding:8px 12px;border-top:1px solid #dddbda;background:#fafafa;font-size:11px;color:#706e6b">
+            Máximo de 25 produtos por migração
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Diff panel -->
+      <div class="split-panel">
+        <div class="card" style="height:100%">
+          <div class="card-header" id="diffHeader">
+            <span class="card-title" style="color:#aeacab">Selecione um produto para ver as diferenças</span>
+          </div>
+          <div class="card-body" id="diffBody">
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;color:#aeacab;gap:12px">
+              <div style="font-size:48px">📋</div>
+              <div style="font-size:14px;font-weight:600">Nenhum produto selecionado</div>
+              <div style="font-size:12px">Clique em um produto à esquerda para ver o comparativo</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     OPÇÃO C — Modal no Record Page  [FRACA]
+     ════════════════════════════════════════════════ -->
+<div id="optionC" class="screen">
+  <!-- SF Chrome -->
+  <div class="sf-bar">
+    <div class="sf-logo">☁</div>
+    <input class="sf-search" placeholder="Pesquisar no Salesforce..."/>
+    <div class="sf-avatar">MF</div>
+  </div>
+
+  <!-- Record Page -->
+  <div class="record-page">
+    <div class="record-header">
+      <div style="font-size:11px;opacity:.7;margin-bottom:4px">Produto</div>
+      <div class="record-name">Seguro Residencial Plus</div>
+      <div class="record-meta">PROD-2024-001 &nbsp;·&nbsp; Residencial &nbsp;·&nbsp; ✅ Ativo</div>
+    </div>
+    <div class="record-tabs">
+      <div class="record-tab active">Detalhes</div>
+      <div class="record-tab">Preços</div>
+      <div class="record-tab">Coberturas</div>
+      <div class="record-tab">Histórico</div>
+    </div>
+    <div class="record-body">
+
+      <!-- Action buttons (contextual) -->
+      <div class="flex gap-8 mb-12">
+        <button class="btn btn-primary" onclick="document.getElementById('modalC').style.display='flex'">
+          ⬆ Migrar para Produção
+        </button>
+        <button class="btn btn-neutral">Editar</button>
+        <button class="btn btn-neutral">Clonar</button>
+      </div>
+
+      <!-- Record detail cards -->
+      <div class="record-card">
+        <div class="record-card-header">
+          Informações do Produto
+          <span class="pill pill-yellow">2 diferenças em relação a PROD</span>
+        </div>
+        <div class="record-card-body">
+          <div class="field-row">
+            <div class="field-item">
+              <div class="field-label">Product Code</div>
+              <div class="field-val">PROD-2024-001</div>
+            </div>
+            <div class="field-item">
+              <div class="field-label">Nome</div>
+              <div class="field-val">Seguro Residencial Plus</div>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-item">
+              <div class="field-label">Família</div>
+              <div class="field-val">Residencial</div>
+            </div>
+            <div class="field-item">
+              <div class="field-label">Status</div>
+              <div class="field-val">✅ Ativo</div>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-item" style="grid-column:span 2">
+              <div class="field-label">Descrição</div>
+              <div class="field-val" style="background:#fffbeb;border:1px solid #f59e0b">
+                Cobertura residencial ampliada com assistência 24h
+                <span class="pill pill-yellow" style="margin-left:8px">Diferente de PROD</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="warn-box mb-12">
+        <strong>Atenção:</strong> Para migrar múltiplos produtos, você precisará acessar cada produto individualmente e repetir o processo.
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalC" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Migrar para Produção</div>
+          <div style="font-size:11px;color:#706e6b;margin-top:2px">Seguro Residencial Plus · PROD-2024-001</div>
+        </div>
+        <button class="modal-close" onclick="document.getElementById('modalC').style.display='none'">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="warn-box mb-12">
+          <strong>Atenção:</strong> Esta ação irá sobrescrever os dados deste produto em <strong>Produção</strong>. Verifique as diferenças abaixo antes de confirmar.
+        </div>
+
+        <div class="section-label">Diferenças encontradas</div>
+        <table class="diff-table">
+          <thead>
+            <tr>
+              <th style="width:28px"></th>
+              <th>Campo</th>
+              <th>Produção (atual)</th>
+              <th>Homologação (novo)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="diff-changed">
+              <td>🟡</td>
+              <td>Description</td>
+              <td>Cobertura básica residencial</td>
+              <td>Cobertura residencial ampliada com assistência 24h</td>
+            </tr>
+            <tr class="diff-changed">
+              <td>🟡</td>
+              <td>Margem_Lucro__c</td>
+              <td>12,5%</td>
+              <td>14,0%</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="mt-12" style="font-size:12px;color:#706e6b">
+          ⚠ Para migrar outros produtos, repita o processo em cada produto individualmente.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-neutral" onclick="document.getElementById('modalC').style.display='none'">Cancelar</button>
+        <button class="btn btn-success">✓ Confirmar Migração</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     JavaScript
+     ════════════════════════════════════ -->
+<script>
+// ── Screen switcher
+function showScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.meta-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── Option B data & interactions
+const products = [
+  { code:'PROD-2024-001', name:'Seguro Residencial Plus',   family:'Residencial',  diffs:2, status:'changed' },
+  { code:'PROD-2024-002', name:'Seguro Auto Essencial',     family:'Automóveis',   diffs:5, status:'changed' },
+  { code:'PROD-2024-003', name:'Seguro Vida Família',       family:'Vida',         diffs:0, status:'new'     },
+  { code:'PROD-2024-004', name:'Seguro Empresarial Start',  family:'Empresarial',  diffs:0, status:'same'    },
+  { code:'PROD-2024-005', name:'Proteção Celular Premium',  family:'Eletrônicos',  diffs:3, status:'changed' },
+  { code:'PROD-2024-006', name:'Seguro Viagem Internacional',family:'Viagem',      diffs:1, status:'changed' },
+];
+
+let selected = new Set();
+let activeProduct = null;
+
+function renderProductList() {
+  const list = document.getElementById('productList');
+  list.innerHTML = products.map((p,i) => {
+    const isSelected = selected.has(p.code);
+    let statusPill = '';
+    if(p.status==='new')     statusPill = '<span class="pill pill-green" style="font-size:10px">Novo</span>';
+    else if(p.status==='changed') statusPill = `<span class="pill pill-yellow" style="font-size:10px">${p.diffs} dif.</span>`;
+    else statusPill = '<span class="pill pill-gray" style="font-size:10px">Igual</span>';
+
+    return `
+    <div class="product-row${isSelected?' selected':''}" onclick="selectProduct('${p.code}',${i})">
+      <input type="checkbox" ${isSelected?'checked':''} onclick="toggleProduct(event,'${p.code}')"/>
+      <div>
+        <div style="font-weight:600;font-size:12px">${p.name}</div>
+        <div style="font-size:11px;color:#706e6b">${p.code}</div>
+      </div>
+      <span style="font-size:11px;color:#706e6b">${p.family}</span>
+      ${statusPill}
+      <div></div>
+    </div>`;
+  }).join('');
+  updateCounter();
+}
+
+function toggleProduct(e, code) {
+  e.stopPropagation();
+  if(selected.has(code)) selected.delete(code);
+  else if(selected.size < 25) selected.add(code);
+  renderProductList();
+}
+
+function selectProduct(code, idx) {
+  activeProduct = idx;
+  if(!selected.has(code) && selected.size < 25) selected.add(code);
+  renderProductList();
+  showDiff(idx);
+}
+
+function toggleAll(cb) {
+  selected.clear();
+  if(cb.checked) products.slice(0,25).forEach(p => selected.add(p.code));
+  renderProductList();
+}
+
+function updateCounter() {
+  document.getElementById('selectedCount').textContent = `${selected.size} selecionados`;
+  const btn = document.getElementById('btnMigrateB');
+  btn.textContent = `Migrar Selecionados (${selected.size})`;
+  btn.disabled = selected.size === 0;
+}
+
+function showDiff(idx) {
+  const p = products[idx];
+  const header = document.getElementById('diffHeader');
+  const body = document.getElementById('diffBody');
+  let statusPill = '';
+  if(p.status==='new') statusPill = '<span class="pill pill-green">Novo em PROD</span>';
+  else if(p.status==='changed') statusPill = `<span class="pill pill-yellow">${p.diffs} diferenças</span>`;
+  else statusPill = '<span class="pill pill-gray">Idêntico</span>';
+
+  header.innerHTML = `<span class="card-title">${p.name} — ${p.code}</span> ${statusPill}`;
+
+  if(p.status==='same') {
+    body.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;color:#2e844a;gap:8px"><div style="font-size:40px">✅</div><div style="font-weight:700">Produto idêntico em PROD e HML</div><div style="font-size:12px;color:#706e6b">Nenhuma alteração será feita</div></div>`;
+    return;
+  }
+
+  body.innerHTML = `
+    <div class="section-label" style="margin-bottom:8px">Campos do Produto</div>
+    <table class="diff-table">
+      <thead><tr><th></th><th>Campo</th><th>Produção (atual)</th><th>Homologação (novo)</th></tr></thead>
+      <tbody>
+        <tr class="diff-same"><td>⚪</td><td>ProductCode</td><td>${p.code}</td><td>${p.code}</td></tr>
+        <tr class="diff-same"><td>⚪</td><td>Name</td><td>${p.name}</td><td>${p.name}</td></tr>
+        ${p.status==='new' ? `
+        <tr class="diff-new"><td>🟢</td><td>Description</td><td>—</td><td>Novo produto em HML</td></tr>
+        <tr class="diff-new"><td>🟢</td><td>Family</td><td>—</td><td>${p.family}</td></tr>
+        <tr class="diff-new"><td>🟢</td><td>IsActive</td><td>—</td><td>✅ Ativo</td></tr>
+        ` : `
+        <tr class="diff-changed"><td>🟡</td><td>Description</td><td>Versão anterior</td><td>Versão atualizada em HML</td></tr>
+        ${p.diffs>1?'<tr class="diff-changed"><td>🟡</td><td>Margem_Lucro__c</td><td>12,5%</td><td>14,0%</td></tr>':''}
+        ${p.diffs>2?'<tr class="diff-changed"><td>🟡</td><td>UnitPrice</td><td>R$ 89,90</td><td>R$ 94,90</td></tr>':''}
+        <tr class="diff-same"><td>⚪</td><td>Family</td><td>${p.family}</td><td>${p.family}</td></tr>
+        `}
+      </tbody>
+    </table>`;
+}
+
+renderProductList();
+</script>
+</body>
+</html>

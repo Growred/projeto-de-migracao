@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Etapa 3 — Confirmar Migração</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/design-system/2.21.4/styles/salesforce-lightning-design-system.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Salesforce Sans',Arial,sans-serif;background:#f3f2f2;color:#3e3e3c;font-size:13px}
+
+.sf-bar{background:#1b5297;height:48px;display:flex;align-items:center;padding:0 16px;gap:12px}
+.sf-logo{color:#fff;font-size:22px;font-weight:900;letter-spacing:-1px;margin-right:8px}
+.sf-search{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:5px 12px;color:#fff;font-size:13px;width:280px}
+.sf-search::placeholder{color:rgba(255,255,255,.6)}
+.sf-username{color:rgba(255,255,255,.8);font-size:12px;margin-left:auto}
+.sf-avatar{width:28px;height:28px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1b5297;cursor:pointer;flex-shrink:0}
+
+.app-nav{background:#fff;border-bottom:2px solid #dddbda;padding:0 20px;display:flex}
+.app-tab{padding:10px 16px;color:#706e6b;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.app-tab.active{color:#0176d3;border-bottom-color:#0176d3;font-weight:700}
+
+.page-wrap{padding:16px 24px;max-width:1100px;margin:0 auto}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:11px;color:#706e6b;margin-bottom:10px}
+.breadcrumb a{color:#0176d3;cursor:pointer}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.page-title{font-size:20px;font-weight:700}
+.page-subtitle{font-size:12px;color:#706e6b;margin-top:4px}
+
+/* Steps */
+.steps-card{background:#fff;border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.06);padding:16px 20px;margin-bottom:16px}
+.steps{display:flex;align-items:center}
+.step-item{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.step-connector{flex:1;height:2px;margin:0 12px;min-width:40px}
+.step-connector.done{background:#0176d3}
+.step-connector.pending{background:#dddbda}
+.step-circle{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.step-circle.done{background:#0176d3;color:#fff}
+.step-circle.active{background:#0176d3;color:#fff;box-shadow:0 0 0 4px rgba(1,118,211,.2)}
+.step-circle.pending{background:#f3f2f2;color:#aeacab;border:2px solid #dddbda}
+.step-num{font-size:10px;color:#706e6b;font-weight:600}
+.step-label{font-size:12px;font-weight:600;color:#706e6b}
+.step-label.done{color:#0176d3}
+.step-label.active{color:#0176d3}
+
+/* Card */
+.card{background:#fff;border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.06)}
+
+/* Summary table */
+.summary-table{width:100%;border-collapse:collapse}
+.summary-table thead tr{background:#f3f2f2;border-bottom:2px solid #dddbda}
+.summary-table th{padding:9px 16px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#706e6b}
+.summary-table tbody tr{border-bottom:1px solid #f3f2f2}
+.summary-table tbody tr:last-child{border-bottom:none}
+.summary-table td{padding:12px 16px;vertical-align:middle;font-size:13px}
+.prod-name{font-weight:600;color:#3e3e3c}
+.prod-code{font-size:11px;color:#706e6b;margin-top:2px}
+.changes-count{font-size:12px;color:#706e6b}
+
+/* Warning box */
+.warn-box{background:#fef3c7;border-left:4px solid #f59e0b;padding:12px 16px;border-radius:0 4px 4px 0;font-size:13px;color:#92400e;line-height:1.5}
+
+/* Footer */
+.wizard-footer{position:sticky;bottom:0;background:#fff;border-top:2px solid #dddbda;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 -4px 12px rgba(0,0,0,.08);z-index:40;max-width:1100px;margin:0 auto}
+
+/* Buttons */
+.btn{padding:7px 16px;border-radius:4px;border:none;cursor:pointer;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.btn-neutral{background:#fff;color:#0176d3;border:1px solid #0176d3}
+.btn-neutral:hover{background:#f3f8fe}
+.btn-migrate{background:#ba0517;color:#fff}
+.btn-migrate:hover{background:#8e0311}
+
+/* SLDS icon check SVG */
+.check-icon{display:inline-flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+
+<div class="sf-bar">
+  <div class="sf-logo">☁</div>
+  <input class="sf-search" placeholder="Pesquisar no Salesforce..."/>
+  <span class="sf-username">Mariana Ferreira</span>
+  <div class="sf-avatar">MF</div>
+</div>
+<div class="app-nav">
+  <div class="app-tab">Início</div>
+  <div class="app-tab">Produtos</div>
+  <div class="app-tab active">Migração de Parametrização</div>
+</div>
+
+<div class="page-wrap">
+  <div class="breadcrumb">
+    <a>Migração de Parametrização</a><span>/</span><span>Nova Migração</span>
+  </div>
+  <div class="page-header">
+    <div>
+      <div class="page-title">Nova Migração de Parametrização</div>
+      <div class="page-subtitle">Confirme os produtos antes de migrar para Produção</div>
+    </div>
+  </div>
+
+  <!-- Steps -->
+  <div class="steps-card">
+    <div class="steps">
+      <div class="step-item">
+        <div class="step-circle done">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <path d="M19.1 42.5L3.5 26.9c-.7-.7-.7-1.8 0-2.5l2.4-2.4c.7-.7 1.8-.7 2.5 0L20.3 35.4 43.6 12.1c.7-.7 1.8-.7 2.5 0l2.4 2.4c.7.7.7 1.8 0 2.5L21.6 42.5c-.8.7-1.9.7-2.5 0z"/>
+          </svg>
+        </div>
+        <div><div class="step-num">ETAPA 1 DE 4</div><div class="step-label done">Selecionar Produtos</div></div>
+      </div>
+      <div class="step-connector done"></div>
+      <div class="step-item">
+        <div class="step-circle done">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <path d="M19.1 42.5L3.5 26.9c-.7-.7-.7-1.8 0-2.5l2.4-2.4c.7-.7 1.8-.7 2.5 0L20.3 35.4 43.6 12.1c.7-.7 1.8-.7 2.5 0l2.4 2.4c.7.7.7 1.8 0 2.5L21.6 42.5c-.8.7-1.9.7-2.5 0z"/>
+          </svg>
+        </div>
+        <div><div class="step-num">ETAPA 2 DE 4</div><div class="step-label done">Revisar Diferenças</div></div>
+      </div>
+      <div class="step-connector done"></div>
+      <div class="step-item">
+        <div class="step-circle active">3</div>
+        <div><div class="step-num">ETAPA 3 DE 4</div><div class="step-label active">Confirmar Migração</div></div>
+      </div>
+      <div class="step-connector pending"></div>
+      <div class="step-item">
+        <div class="step-circle pending">4</div>
+        <div><div class="step-num">ETAPA 4 DE 4</div><div class="step-label">Resultado</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main card -->
+  <div class="card" style="margin-bottom:80px">
+    <div style="padding:16px 16px 0">
+      <div class="warn-box slds-m-bottom_medium">
+        <strong>Atenção:</strong> Esta ação irá sobrescrever dados em Produção. Verifique os produtos abaixo antes de confirmar.
+      </div>
+    </div>
+
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th style="width:120px">Status</th>
+          <th style="width:180px">Alterações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="prod-name">Seguro Residencial Plus</div>
+            <div class="prod-code">PROD-2024-001</div>
+          </td>
+          <td>
+            <span class="slds-badge" style="background:#fef3c7;color:#92400e">Alterado</span>
+          </td>
+          <td class="changes-count">2 campos · 1 relacionado</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="prod-name">Seguro Auto Essencial</div>
+            <div class="prod-code">PROD-2024-002</div>
+          </td>
+          <td>
+            <span class="slds-badge" style="background:#fef3c7;color:#92400e">Alterado</span>
+          </td>
+          <td class="changes-count">4 campos</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="prod-name">Seguro Vida Família</div>
+            <div class="prod-code">PROD-2024-003</div>
+          </td>
+          <td>
+            <span class="slds-badge" style="background:#e3f6e8;color:#2e844a">Novo</span>
+          </td>
+          <td class="changes-count">Produto novo em PROD</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="wizard-footer">
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-neutral">← Voltar</button>
+    <button class="btn btn-migrate" onclick="triggerMigration()">
+      Migrar para Produção
+    </button>
+  </div>
+</div>
+
+<script>
+function triggerMigration() {
+  window.location.href = 'step4-resultado.html';
+}
+</script>
+</body>
+</html>
